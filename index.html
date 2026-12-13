@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>VocalAI — Text to Speech Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f7f6;
+      --surface: #ffffff;
+      --surface-soft: #f0f5f3;
+      --ink: #172b2a;
+      --muted: #71817e;
+      --line: #dfe8e4;
+      --primary: #087f6e;
+      --primary-dark: #066354;
+      --accent: #d5a65a;
+      --success: #16794b;
+      --danger: #b93838;
+      --shadow: 0 24px 70px rgba(26, 60, 53, .10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 8%, rgba(8,127,110,.10), transparent 28rem),
+        radial-gradient(circle at 92% 88%, rgba(213,166,90,.12), transparent 25rem),
+        var(--bg);
+    }
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1180px;
+      margin: auto;
+      padding: 0 28px;
+      border-bottom: 1px solid rgba(23,43,42,.08);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font: 800 21px "Manrope", sans-serif; letter-spacing: -.8px; }
+    .brand-mark {
+      width: 36px; height: 36px; display: grid; place-items: center;
+      color: white; border-radius: 11px;
+      background: linear-gradient(145deg, #0b907c, #075d52);
+      box-shadow: 0 7px 18px rgba(8,127,110,.22);
+      font-size: 17px;
+    }
+    .brand span { color: var(--primary); }
+    .top-pill {
+      color: var(--primary-dark); background: #e5f2ee;
+      border: 1px solid #cce5dc; border-radius: 30px;
+      padding: 8px 13px; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+    }
+    main { max-width: 920px; margin: 0 auto; padding: 68px 24px 40px; }
+    .hero { text-align: center; margin-bottom: 38px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--primary-dark); background: #e6f2ee;
+      border: 1px solid #d0e7df; border-radius: 30px;
+      padding: 8px 13px; font-size: 11px; font-weight: 800;
+      letter-spacing: 1.1px; margin-bottom: 19px;
+    }
+    .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+    h1 {
+      font: 800 clamp(36px, 6vw, 58px)/1.08 "Manrope", sans-serif;
+      letter-spacing: -2.8px;
+    }
+    h1 span { color: var(--primary); }
+    .hero p { max-width: 570px; margin: 17px auto 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
+    .workspace {
+      background: rgba(255,255,255,.92); border: 1px solid var(--line);
+      border-radius: 22px; padding: 30px; box-shadow: var(--shadow);
+    }
+    .workspace-head { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 17px; }
+    .workspace-head h2 { font: 700 16px "Manrope", sans-serif; }
+    .workspace-head small { color: var(--muted); font-size: 12px; }
+    .textarea-wrap { position: relative; }
+    textarea {
+      display: block; width: 100%; min-height: 205px; resize: vertical;
+      border: 1px solid #d6e2dd; border-radius: 14px;
+      background: #fbfdfc; padding: 19px 20px 42px;
+      color: var(--ink); font: 14px/1.8 "DM Sans", sans-serif;
+      outline: none; transition: border .2s, box-shadow .2s;
+    }
+    textarea:focus { border-color: #69b8a8; box-shadow: 0 0 0 4px rgba(8,127,110,.09); }
+    textarea::placeholder { color: #9aa9a4; }
+    .counter { position: absolute; bottom: 14px; right: 17px; color: #93a19c; font-size: 11px; }
+    .hint { display: flex; justify-content: space-between; gap: 10px; margin-top: 11px; color: var(--muted); font-size: 11px; }
+    .generate {
+      width: 100%; margin-top: 24px; border: 0; border-radius: 12px;
+      padding: 16px 20px; color: white;
+      background: linear-gradient(100deg, #087f6e, #096858);
+      font: 700 14px "DM Sans", sans-serif; cursor: pointer;
+      box-shadow: 0 10px 22px rgba(8,127,110,.18); transition: .2s;
+    }
+    .generate:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(8,127,110,.24); }
+    .generate:disabled { opacity: .62; cursor: wait; transform: none; }
+    .status { display: none; margin-top: 17px; padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
+    .status.loading { display: block; color: #176c60; background: #e9f5f1; border: 1px solid #d3eae2; }
+    .status.error { display: block; color: var(--danger); background: #fff0ef; border: 1px solid #f2d7d4; }
+    .status.success { display: block; color: var(--success); background: #edf8f1; border: 1px solid #d4ebdc; }
+    .result {
+      display: none; margin-top: 22px; padding: 21px;
+      background: var(--surface-soft); border: 1px solid #dce9e3; border-radius: 15px;
+    }
+    .result-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }
+    .result-head h3 { font: 700 14px "Manrope", sans-serif; }
+    .ready { color: var(--success); font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+    audio { display: block; width: 100%; height: 42px; margin-bottom: 15px; }
+    .download {
+      display: flex; justify-content: center; align-items: center; gap: 9px;
+      width: 100%; text-decoration: none; padding: 13px;
+      color: var(--primary-dark); background: #fff;
+      border: 1px solid #c9ded6; border-radius: 10px;
+      font-size: 13px; font-weight: 700; transition: .2s;
+    }
+    .download:hover { background: #e8f4ef; border-color: #9bcdbd; }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-top: 17px; }
+    .feature { padding: 18px 14px; text-align: center; background: rgba(255,255,255,.72); border: 1px solid var(--line); border-radius: 14px; }
+    .feature-icon { width: 35px; height: 35px; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 11px; background: #e6f2ee; color: var(--primary); font-size: 16px; }
+    .feature h4 { font: 700 12px "Manrope", sans-serif; margin-bottom: 5px; }
+    .feature p { color: var(--muted); font-size: 10px; line-height: 1.55; }
+    footer { text-align: center; padding: 28px 15px 34px; color: #879590; font-size: 11px; }
+    @media (max-width: 620px) {
+      .topbar { height: 66px; padding: 0 19px; }
+      main { padding: 48px 16px 30px; }
+      .workspace { padding: 20px; border-radius: 17px; }
+      .features { grid-template-columns: 1fr; }
+      h1 { letter-spacing: -1.8px; }
+      .hero p { font-size: 13px; }
+      .workspace-head { align-items: flex-start; flex-direction: column; gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">◖</div>Vocal<span>AI</span></div>
+    <div class="top-pill">AI VOICE STUDIO</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow"><i></i> TEXT-TO-SPEECH WORKSPACE</div>
+      <h1>Turn text into<br><span>natural voice.</span></h1>
+      <p>Bring your words to life with clear, natural-sounding AI speech. Enter your text, generate your audio, and download it in seconds.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="workspace-head">
+        <h2>Enter your script</h2>
+        <small>Your text will be converted into speech</small>
+      </div>
+
+      <div class="textarea-wrap">
+        <textarea id="textInput" maxlength="5000" placeholder="Type or paste the text you want VocalAI to speak..."></textarea>
+        <span class="counter" id="counter">0 / 5000</span>
+      </div>
+      <div class="hint"><span>Tip: Use punctuation for more natural pauses.</span><span>Maximum 5,000 characters</span></div>
+
+      <button class="generate" id="generateBtn" type="button">✦ &nbsp; Generate voice</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+
+      <section class="result" id="result">
+        <div class="result-head">
+          <h3>Your generated audio</h3>
+          <span class="ready">● AUDIO READY</span>
+        </div>
+        <audio id="audioPlayer" controls preload="metadata"></audio>
+        <a id="downloadBtn" class="download" download="VocalAI-Audio.mp3">↓ &nbsp; Download audio</a>
+      </section>
+    </section>
+
+    <section class="features">
+      <article class="feature"><div class="feature-icon">ϟ</div><h4>Quick generation</h4><p>Convert your text into speech with a simple workflow.</p></article>
+      <article class="feature"><div class="feature-icon">♫</div><h4>Natural-sounding voice</h4><p>Listen to AI-generated speech powered by ElevenLabs.</p></article>
+      <article class="feature"><div class="feature-icon">↓</div><h4>Download audio</h4><p>Play your result or save the generated audio file.</p></article>
+    </section>
+  </main>
+
+  <footer>© 2026 VocalAI · Built with n8n and ElevenLabs</footer>
+
+  <script>
+    // Use the Test URL while testing. After activating the workflow,
+    // replace "webhook-test" with "webhook".
+    const API_URL = "http://localhost:5678/webhook-test/text-to-voice";
+
+    const textInput = document.getElementById("textInput");
+    const counter = document.getElementById("counter");
+    const generateBtn = document.getElementById("generateBtn");
+    const statusBox = document.getElementById("status");
+    const resultBox = document.getElementById("result");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    let currentAudioUrl = null;
+
+    textInput.addEventListener("input", () => {
+      counter.textContent = `${textInput.value.length} / 5000`;
+    });
+
+    function showStatus(message, type) {
+      statusBox.className = `status ${type}`;
+      statusBox.textContent = message;
+    }
+
+    async function readServerError(response) {
+      // Read the body as text, not response.json(), because the webhook
+      // normally returns binary audio and error responses may be empty.
+      const bodyText = await response.text().catch(() => "");
+      if (!bodyText) return `Request failed (${response.status}). Check the n8n execution.`;
+      try {
+        const data = JSON.parse(bodyText);
+        return data.message || data.error || `Request failed (${response.status}).`;
+      } catch {
+        return bodyText.slice(0, 240);
+      }
+    }
+
+    generateBtn.addEventListener("click", async () => {
+      const text = textInput.value.trim();
+
+      if (!text) {
+        showStatus("Please enter some text before generating audio.", "error");
+        textInput.focus();
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = "Generating your voice…";
+      resultBox.style.display = "none";
+      showStatus("Your audio is being generated. Please wait…", "loading");
+
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+      audioPlayer.removeAttribute("src");
+      downloadBtn.removeAttribute("href");
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+
+        if (!response.ok) {
+          throw new Error(await readServerError(response));
+        }
+
+        // Read the response once as a Blob. Do not call response.json()
+        // for a successful audio response.
+        const audioBlob = await response.blob();
+
+        if (!audioBlob || audioBlob.size === 0) {
+          throw new Error("The server returned an empty audio file. Check the Respond to Webhook node output.");
+        }
+
+        // If n8n returned a JSON error with HTTP 200, detect it safely.
+        const type = (response.headers.get("content-type") || "").toLowerCase();
+        if (type.includes("application/json") || audioBlob.type.includes("application/json")) {
+          const message = await audioBlob.text();
+          let details = message;
+          try {
+            const data = JSON.parse(message);
+            details = data.message || data.error || message;
+          } catch {}
+          throw new Error(details || "The webhook returned JSON instead of audio.");
+        }
+
+        currentAudioUrl = URL.createObjectURL(audioBlob);
+        audioPlayer.src = currentAudioUrl;
+        downloadBtn.href = currentAudioUrl;
+
+        const extension = audioBlob.type.includes("wav") ? "wav" : "mp3";
+        downloadBtn.download = `VocalAI-Audio.${extension}`;
+
+        resultBox.style.display = "block";
+        showStatus("Your voice has been generated successfully.", "success");
+        resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        // Do not force autoplay; the user can press Play.
+      } catch (error) {
+        showStatus(`Could not generate audio: ${error.message}`, "error");
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "✦  Generate voice";
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+    });
+  </script>
+</body>
+</html>
